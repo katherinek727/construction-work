@@ -1,0 +1,39 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model WorkEntry {
+  id          String   @id @default(cuid())
+  workDate    DateTime
+  workTypeId  String
+  volume      Float
+  unit        String
+  workerName  String
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  workType WorkType @relation(fields: [workTypeId], references: [id], onDelete: Cascade)
+
+  @@index([workDate])
+  @@index([workerName])
+}
+
+model WorkType {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  unit        String   // Default unit for this work type (e.g., "м³", "м²", "kg")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  workEntries WorkEntry[]
+}

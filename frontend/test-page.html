@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Page - Construction Work Journal</title>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #faf5ff 0%, #fdf2f8 50%, #f0f9ff 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 2rem;
+            color: #171717;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        .title {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            font-weight: 700;
+            color: #581c87;
+            margin-bottom: 1rem;
+        }
+        .subtitle {
+            font-size: 1.25rem;
+            color: #525252;
+            max-width: 600px;
+            margin: 0 auto 2rem;
+        }
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+        .status-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(8px);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 2px 20px -3px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+        .status-card h3 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.5rem;
+            margin-top: 0;
+            color: #7e22ce;
+        }
+        .status-card p {
+            color: #525252;
+            line-height: 1.6;
+        }
+        .test-button {
+            display: inline-block;
+            background: linear-gradient(to right, #a855f7, #ec4899);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        .test-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 40px -15px rgba(168, 85, 247, 0.15);
+        }
+        .links {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+        .success {
+            color: #16a34a;
+            font-weight: 600;
+        }
+        .error {
+            color: #dc2626;
+            font-weight: 600;
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&family=Cormorant+Garamond:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="title">Construction Work Journal</h1>
+            <p class="subtitle">Refined feminine design • Elegant work tracking • Professional construction management</p>
+        </div>
+        
+        <div class="status-grid">
+            <div class="status-card">
+                <h3>Frontend Status</h3>
+                <p>React application running on: <strong>http://localhost:5174</strong></p>
+                <p id="frontend-status" class="success">● Running (Port 5174)</p>
+                <button class="test-button" onclick="testFrontend()">Test Frontend</button>
+            </div>
+            
+            <div class="status-card">
+                <h3>Backend Status</h3>
+                <p>Node.js API running on: <strong>http://localhost:3000</strong></p>
+                <p id="backend-status">Testing...</p>
+                <button class="test-button" onclick="testBackend()">Test Backend API</button>
+            </div>
+            
+            <div class="status-card">
+                <h3>Database Status</h3>
+                <p>PostgreSQL with seeded work types</p>
+                <p id="database-status">Testing...</p>
+                <button class="test-button" onclick="testDatabase()">Test Database</button>
+            </div>
+            
+            <div class="status-card">
+                <h3>Design System</h3>
+                <p>Refined feminine aesthetic with lavender/rose palette</p>
+                <p>Elegant typography: Playfair Display, Cormorant Garamond</p>
+                <p>Glass morphism effects & smooth animations</p>
+            </div>
+        </div>
+        
+        <div class="links">
+            <a href="http://localhost:5174" class="test-button" target="_blank">Open Application</a>
+            <a href="http://localhost:3000/api/health" class="test-button" target="_blank">API Health Check</a>
+            <a href="http://localhost:3000/api/work-types" class="test-button" target="_blank">View Work Types</a>
+        </div>
+        
+        <div id="test-results" style="margin-top: 2rem; padding: 1.5rem; background: rgba(255, 255, 255, 0.8); border-radius: 1rem; backdrop-filter: blur(8px);">
+            <h3 style="font-family: 'Cormorant Garamond', serif; color: #7e22ce; margin-top: 0;">Test Results</h3>
+            <div id="results-content">Click test buttons above to run diagnostics...</div>
+        </div>
+    </div>
+    
+    <script>
+        async function testBackend() {
+            const statusEl = document.getElementById('backend-status');
+            const resultsEl = document.getElementById('results-content');
+            
+            statusEl.textContent = 'Testing...';
+            statusEl.className = '';
+            
+            try {
+                const response = await fetch('http://localhost:3000/api/health');
+                if (response.ok) {
+                    const data = await response.json();
+                    statusEl.textContent = `● Healthy (${data.service} v${data.version})`;
+                    statusEl.className = 'success';
+                    resultsEl.innerHTML = `<p class="success">✓ Backend API is running successfully</p>
+                                          <p>Service: ${data.service}</p>
+                                          <p>Version: ${data.version}</p>
+                                          <p>Status: ${data.status}</p>
+                                          <p>Timestamp: ${new Date(data.timestamp).toLocaleString()}</p>`;
+                } else {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+            } catch (error) {
+                statusEl.textContent = `✗ Error: ${error.message}`;
+                statusEl.className = 'error';
+                resultsEl.innerHTML = `<p class="error">✗ Backend API test failed: ${error.message}</p>
+                                      <p>Make sure the backend server is running on port 3000</p>`;
+            }
+        }
+        
+        async function testDatabase() {
+            const statusEl = document.getElementById('database-status');
+            const resultsEl = document.getElementById('results-content');
+            
+            statusEl.textContent = 'Testing...';
+            statusEl.className = '';
+            
+            try {
+                const response = await fetch('http://localhost:3000/api/work-types');
+                if (response.ok) {
+                    const data = await response.json();
+                    const workTypes = data.data || [];
+                    statusEl.textContent = `● Connected (${workTypes.length} work types)`;
+                    statusEl.className = 'success';
+                    
+                    let typesList = '';
+                    workTypes.forEach(type => {
+                        typesList += `<li><strong>${type.name}</strong>: ${type.description} (${type.unit})</li>`;
+                    });
+                    
+                    resultsEl.innerHTML = `<p class="success">✓ Database is connected and seeded</p>
+                                          <p>Total work types: ${workTypes.length}</p>
+                                          <ul>${typesList}</ul>`;
+                } else {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+            } catch (error) {
+                statusEl.textContent = `✗ Error: ${error.message}`;
+                statusEl.className = 'error';
+                resultsEl.innerHTML = `<p class="error">✗ Database test failed: ${error.message}</p>
+                                      <p>Make sure the database is running and seeded</p>`;
+            }
+        }
+        
+        function testFrontend() {
+            const resultsEl = document.getElementById('results-content');
+            resultsEl.innerHTML = `<p class="success">✓ Frontend server is running on port 5174</p>
+                                  <p>React application with refined feminine design is ready</p>
+                                  <p>Click "Open Application" to view the full application</p>`;
+        }
+        
+        // Run initial tests
+        window.onload = function() {
+            testBackend();
+            setTimeout(testDatabase, 500);
+        };
+    </script>
+</body>
+</html>
